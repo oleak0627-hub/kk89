@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎰 k89live Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #111827;
+    --bg-card: #1a2236;
+    --bg-card2: #1e2a3d;
+    --border: #2d3f5a;
+    --border-light: #374f70;
+    --accent-gold: #f5b731;
+    --accent-gold-dark: #d4a012;
+    --accent-blue: #3b82f6;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --accent-purple: #a855f7;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --tab-active: #f5b731;
+    --input-bg: #0f172a;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+    border-bottom: 2px solid var(--accent-gold);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top:0; z-index:100;
+    box-shadow: 0 2px 20px rgba(245,183,49,0.15);
+  }
+  .header-logo {
+    display: flex; align-items: center; gap:12px;
+  }
+  .logo-icon { font-size:28px; }
+  .logo-text { font-size:18px; font-weight:800; letter-spacing:1px; color:var(--accent-gold); }
+  .logo-sub { font-size:11px; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; }
+  .header-status {
+    display:flex; align-items:center; gap:20px;
+  }
+  .status-dot {
+    width:8px; height:8px; border-radius:50%; background:var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .status-text { font-size:12px; color:var(--accent-green); font-weight:600; }
+  .sync-btn {
+    background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+    color: #000; border:none; padding:8px 18px; border-radius:var(--radius-sm);
+    font-size:12px; font-weight:700; cursor:pointer; letter-spacing:0.5px;
+    display:flex; align-items:center; gap:6px; transition:all 0.2s;
+  }
+  .sync-btn:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(245,183,49,0.4); }
+
+  /* ===== TABS ===== */
+  .tab-nav {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display:none; }
+  .tab-btn {
+    padding: 14px 16px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    display: flex; align-items:center; gap:6px;
+  }
+  .tab-btn:hover { color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+  .tab-btn.active {
+    color: var(--accent-gold);
+    border-bottom-color: var(--accent-gold);
+    background: rgba(245,183,49,0.05);
+  }
+  .tab-badge {
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 14px; font-weight: 700;
+    color: var(--accent-gold);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap:8px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .card-title::before {
+    content: '';
+    width: 3px; height: 16px;
+    background: var(--accent-gold);
+    border-radius: 2px;
+  }
+
+  /* ===== GRID ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  @media(max-width:900px) { .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; } }
+
+  /* ===== FORM ELEMENTS ===== */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 11px; font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  .form-input.error {
+    border-color: var(--accent-red) !important;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.15) !important;
+    animation: shake 0.3s ease;
+  }
+  .form-input.success {
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+  }
+  .form-select option { background: var(--bg-card); }
+  .error-msg {
+    font-size: 11px; color: var(--accent-red);
+    margin-top: 4px; display: none;
+    font-weight: 600;
+  }
+  .error-msg.show { display: block; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 11px 24px;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.5px; display: inline-flex;
+    align-items: center; gap: 8px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+    color: #000;
+  }
+  .btn-gold:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(245,183,49,0.4); }
+  .btn-green {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+  }
+  .btn-green:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(34,197,94,0.4); }
+  .btn-red {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+  }
+  .btn-red:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(239,68,68,0.4); }
+  .btn-blue {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+  }
+  .btn-blue:hover { transform:translateY(-2px); }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* ===== STATS CARDS ===== */
+  .stat-card {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .stat-icon.gold { background: rgba(245,183,49,0.15); }
+  .stat-icon.green { background: rgba(34,197,94,0.15); }
+  .stat-icon.red { background: rgba(239,68,68,0.15); }
+  .stat-icon.blue { background: rgba(59,130,246,0.15); }
+  .stat-icon.purple { background: rgba(168,85,247,0.15); }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing:0.8px; }
+  .stat-value { font-size: 22px; font-weight: 800; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .stat-value.gold { color: var(--accent-gold); }
+  .stat-value.green { color: var(--accent-green); }
+  .stat-value.red { color: var(--accent-red); }
+  .stat-value.blue { color: var(--accent-blue); }
+
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: rgba(245,183,49,0.08); }
+  th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px; font-weight: 700;
+    color: var(--accent-gold);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+  }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--accent-green); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+  .badge-gold { background: rgba(245,183,49,0.15); color: var(--accent-gold); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+  .badge-purple { background: rgba(168,85,247,0.15); color: var(--accent-purple); }
+
+  /* ===== SECTION HEADER ===== */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+  .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ===== TOTAL ROW ===== */
+  .total-bar {
+    background: linear-gradient(135deg, rgba(245,183,49,0.1), rgba(245,183,49,0.05));
+    border: 1px solid rgba(245,183,49,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 12px;
+  }
+  .total-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  .total-amount { font-size: 20px; font-weight: 800; color: var(--accent-gold); font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== ALERT / TOAST ===== */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--bg-card);
+    border-left: 4px solid var(--accent-green);
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    z-index: 9999;
+    min-width: 280px;
+    transform: translateX(120%);
+    transition: transform 0.3s ease;
+  }
+  #toast.show { transform: translateX(0); }
+  #toast.error-toast { border-left-color: var(--accent-red); }
+  #toast.warn-toast { border-left-color: var(--accent-gold); }
+  .toast-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .toast-msg { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset:0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200; display: none;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 90%; max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--accent-gold); margin-bottom: 20px; }
+  .modal-close { float:right; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:20px; }
+
+  /* ===== CREDIT MISMATCH ===== */
+  .mismatch-box {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-top: 10px;
+    display: none;
+  }
+  .mismatch-box.show { display: block; }
+  .mismatch-title { font-size: 12px; font-weight: 700; color: var(--accent-red); margin-bottom: 6px; }
+  .mismatch-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+  .mismatch-diff { color: var(--accent-red); font-weight: 700; }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ===== DATE RANGE ===== */
+  .date-range-bar {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap:12px;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .date-range-bar input[type=date] {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ===== SPINNER ===== */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: var(--accent-gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  .spinner.show { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== GOOGLE SHEET SETUP ===== */
+  .setup-card {
+    background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(59,130,246,0.05));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    <span class="logo-icon">🎰</span>
+    <div>
+      <div class="logo-text">CASINO MANAGEMENT SYSTEM</div>
+      <div class="logo-sub">Powered by Google Sheets Database</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="status-dot" id="syncDot"></div>
+      <span class="status-text" id="syncStatus">Connected</span>
+    </div>
+    <div class="spinner" id="syncSpinner"></div>
+    <button class="sync-btn" onclick="syncAll()">⚡ SYNC NOW</button>
+  </div>
+</div>
+
+<!-- GOOGLE SHEET SETUP MODAL -->
+<div class="modal-overlay" id="setupModal">
+  <div class="modal">
+    <div class="modal-title">🔗 Google Sheets Configuration</div>
+    <div class="form-group">
+      <label class="form-label">Google Sheet ID</label>
+      <input class="form-input" id="sheetId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" />
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Found in your Google Sheet URL: ...spreadsheets/d/<b>SHEET_ID</b>/edit</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Apps Script Web App URL</label>
+      <input class="form-input" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." />
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Deploy your Apps Script as Web App (see instructions below)</div>
+    </div>
+    <div style="background:var(--bg-secondary);border-radius:8px;padding:14px;margin:14px 0;font-size:12px;color:var(--text-muted)">
+      <b style="color:var(--accent-gold)">📋 Setup Instructions:</b><br><br>
+      1. Open Google Sheets → Extensions → Apps Script<br>
+      2. Paste the Apps Script code (provided separately)<br>
+      3. Deploy as Web App → "Anyone" access<br>
+      4. Copy the Web App URL here<br>
+      5. Share Sheet with your Google account
+    </div>
+    <button class="btn btn-gold btn-full" onclick="saveConfig()">💾 Save & Connect</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('deposit','this')" id="tab-deposit">💰 Deposit</button>
+  <button class="tab-btn" onclick="switchTab('withdraw','this')" id="tab-withdraw">💸 Withdraw</button>
+  <button class="tab-btn" onclick="switchTab('credits','this')" id="tab-credits">🎫 Credits</button>
+  <button class="tab-btn" onclick="switchTab('bank','this')" id="tab-bank">🏦 Bank</button>
+  <button class="tab-btn" onclick="switchTab('newmember','this')" id="tab-newmember">👤 New Member</button>
+  <button class="tab-btn" onclick="switchTab('daily-bank','this')" id="tab-daily-bank">📊 Daily Bank</button>
+  <button class="tab-btn" onclick="switchTab('agent-credit','this')" id="tab-agent-credit">🏧 Agent Credit</button>
+  <button class="tab-btn" onclick="switchTab('summary-expense','this')" id="tab-summary-expense">📋 Summary Expense</button>
+  <button class="tab-btn" onclick="switchTab('free-credit','this')" id="tab-free-credit">🎁 Free Credit</button>
+  <button class="tab-btn" onclick="switchTab('burn-credit','this')" id="tab-burn-credit">🔥 Burn Credit</button>
+  <button class="tab-btn" onclick="switchTab('cash-refill','this')" id="tab-cash-refill">💵 Cash Refill</button>
+  <button class="tab-btn" onclick="switchTab('new-customer','this')" id="tab-new-customer">📝 New Customer</button>
+  <button class="tab-btn" onclick="switchTab('rebet','this')" id="tab-rebet">🎲 Cash Rebet</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ======== TAB: DEPOSIT ======== -->
+  <div class="tab-content active" id="content-deposit">
+    <div class="section-header">
+      <div>
+        <div class="section-title">💰 Deposit Management</div>
+        <div class="section-sub">Add customer deposit transactions</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">New Deposit</div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" id="dep-username" placeholder="Enter username..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Customer Name</label>
+          <input class="form-input" id="dep-name" placeholder="Enter customer name..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bank</label>
+          <select class="form-select" id="dep-bank">
+            <option value="">-- Select Bank --</option>
+            <option value="ABA">🏦 ABA Bank</option>
+            <option value="ACLEDA">🏦 ACLEDA Bank</option>
+            <option value="WING">🏦 WING Bank</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount ($)</label>
+          <input class="form-input" id="dep-amount" type="number" placeholder="0.00" oninput="validateCredit('dep')" />
+          <div class="error-msg" id="dep-amount-err">⚠️ Credit not available in system!</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CS Name</label>
+          <select class="form-select" id="dep-cs">
+            <option value="">-- Select CS --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date & Time</label>
+          <input class="form-input" id="dep-datetime" type="datetime-local" />
+        </div>
+        <div class="mismatch-box" id="dep-mismatch">
+          <div class="mismatch-title">⛔ Credit Mismatch Detected</div>
+          <div class="mismatch-row"><span>System Credit:</span><span id="dep-sys-credit">$0.00</span></div>
+          <div class="mismatch-row"><span>Entered Amount:</span><span id="dep-entered">$0.00</span></div>
+          <div class="mismatch-row"><span>Difference:</span><span class="mismatch-diff" id="dep-diff">$0.00</span></div>
+        </div>
+        <button class="btn btn-green btn-full" onclick="submitDeposit()" style="margin-top:8px">
+          ✅ Submit Deposit
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-title">Total Summary</div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon green">💰</div>
+          <div>
+            <div class="stat-label">Total Deposit Today</div>
+            <div class="stat-value green" id="dep-total-today">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon gold">📊</div>
+          <div>
+            <div class="stat-label">Total Deposit (All Time)</div>
+            <div class="stat-value gold" id="dep-total-all">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">🔢</div>
+          <div>
+            <div class="stat-label">Total Transactions</div>
+            <div class="stat-value blue" id="dep-count">0</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title">Recent Deposits</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>User</th><th>Bank</th><th>Amount</th><th>CS</th><th>Time</th>
+            </tr></thead>
+            <tbody id="dep-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: WITHDRAW ======== -->
+  <div class="tab-content" id="content-withdraw">
+    <div class="section-header">
+      <div>
+        <div class="section-title">💸 Withdraw Management</div>
+        <div class="section-sub">Process customer withdrawals</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">New Withdrawal</div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" id="wd-username" placeholder="Enter username..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bank Name</label>
+          <select class="form-select" id="wd-bank">
+            <option value="">-- Select Bank --</option>
+            <option value="ABA">🏦 ABA Bank</option>
+            <option value="ACLEDA">🏦 ACLEDA Bank</option>
+            <option value="WING">🏦 WING Bank</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount ($)</label>
+          <input class="form-input" id="wd-amount" type="number" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Promotions</label>
+          <select class="form-select" id="wd-promo">
+            <option value="none">None</option>
+            <option value="BURN_CREDIT">🔥 BURN CREDIT</option>
+            <option value="FREE_CREDIT">🎁 FREE CREDIT</option>
+            <option value="REBATE">💎 REBATE</option>
+            <option value="SPECIAL">⭐ SPECIAL OFFER</option>
+          </select>
+        </div>
+        <div class="form-group" id="promo-edit-wrap">
+          <label class="form-label">Promotion Amount ($)</label>
+          <input class="form-input" id="wd-promo-amount" type="number" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">CS Name</label>
+          <select class="form-select" id="wd-cs">
+            <option value="">-- Select CS --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date & Time</label>
+          <input class="form-input" id="wd-datetime" type="datetime-local" />
+        </div>
+        <button class="btn btn-red btn-full" onclick="submitWithdraw()" style="margin-top:8px">
+          ✅ Submit Withdrawal
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-title">Withdrawal Summary</div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon red">💸</div>
+          <div>
+            <div class="stat-label">Total Withdrawn Today</div>
+            <div class="stat-value red" id="wd-total-today">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon gold">📊</div>
+          <div>
+            <div class="stat-label">Total Withdrawn (All Time)</div>
+            <div class="stat-value gold" id="wd-total-all">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">🎁</div>
+          <div>
+            <div class="stat-label">Total Promotions Given</div>
+            <div class="stat-value" style="color:var(--accent-purple)" id="wd-promo-total">$0.00</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title">Recent Withdrawals</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>User</th><th>Bank</th><th>Amount</th><th>Promo</th><th>Time</th>
+            </tr></thead>
+            <tbody id="wd-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: CREDITS ======== -->
+  <div class="tab-content" id="content-credits">
+    <div class="section-header">
+      <div>
+        <div class="section-title">🎫 Credit Management</div>
+        <div class="section-sub">Manage system credits — must match Bank & Deposit/Withdraw</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Credit Balance Entry</div>
+        <div style="background:rgba(245,183,49,0.08);border:1px solid rgba(245,183,49,0.2);border-radius:8px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--text-muted)">
+          ⚠️ Credit must match Bank totals + Deposit - Withdraw. Red = mismatch detected.
+        </div>
+        <div class="form-group">
+          <label class="form-label">Current Credit Balance ($)</label>
+          <input class="form-input" id="credit-balance" type="number" placeholder="0.00" oninput="validateCreditBalance()" />
+          <div class="error-msg" id="credit-balance-err">⛔ Amount does not match system records!</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Credit Type</label>
+          <select class="form-select" id="credit-type">
+            <option value="MAIN">Main Credit</option>
+            <option value="BURN">Burn Credit</option>
+            <option value="FREE">Free Credit</option>
+          </select>
+        </div>
+        <div class="mismatch-box" id="credit-mismatch">
+          <div class="mismatch-title">⛔ Credit Mismatch</div>
+          <div class="mismatch-row"><span>Expected (System):</span><span id="credit-expected">$0.00</span></div>
+          <div class="mismatch-row"><span>Entered:</span><span id="credit-entered-val">$0.00</span></div>
+          <div class="mismatch-row"><span>Difference:</span><span class="mismatch-diff" id="credit-diff-val">$0.00</span></div>
+        </div>
+        <button class="btn btn-gold btn-full" onclick="updateCredit()" style="margin-top:8px">💾 Update Credit</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Credit Overview</div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon gold">🎫</div>
+          <div>
+            <div class="stat-label">Available Credit</div>
+            <div class="stat-value gold" id="credit-avail">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon red">🔥</div>
+          <div>
+            <div class="stat-label">Burn Credit</div>
+            <div class="stat-value red" id="credit-burn">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon green">🎁</div>
+          <div>
+            <div class="stat-label">Free Credit (Promotions)</div>
+            <div class="stat-value green" id="credit-free">$0.00</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title">Credit Rules</div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.8">
+          ✅ Credit must = Bank Balance<br>
+          ✅ Promotion only uses Credit (not Bank)<br>
+          ⛔ No Credit = No Deposit/Withdraw allowed<br>
+          ⛔ Credit mismatch = RED alert
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: BANK ======== -->
+  <div class="tab-content" id="content-bank">
+    <div class="section-header">
+      <div>
+        <div class="section-title">🏦 Bank Balance Management</div>
+        <div class="section-sub">ABA · ACLEDA · WING BANK — paste amount to verify</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <!-- ABA -->
+      <div class="card">
+        <div class="card-title" style="color:#1a73e8">🏦 ABA Bank</div>
+        <div class="form-group">
+          <label class="form-label">System Balance ($)</label>
+          <input class="form-input" id="aba-sys" type="number" placeholder="System amount..." oninput="validateBank('aba')" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Paste Bank Amount ($)</label>
+          <input class="form-input" id="aba-paste" type="number" placeholder="Paste from bank..." oninput="validateBank('aba')" />
+        </div>
+        <div class="mismatch-box" id="aba-mismatch">
+          <div class="mismatch-title">⛔ ABA Balance Mismatch</div>
+          <div class="mismatch-row"><span>System:</span><span id="aba-sys-val">$0.00</span></div>
+          <div class="mismatch-row"><span>Bank:</span><span id="aba-paste-val">$0.00</span></div>
+          <div class="mismatch-row"><span>Difference:</span><span class="mismatch-diff" id="aba-diff">$0.00</span></div>
+        </div>
+        <div class="total-bar" style="margin-top:12px">
+          <span class="total-label">ABA Total</span>
+          <span class="total-amount" id="aba-total">$0.00</span>
+        </div>
+      </div>
+      <!-- ACLEDA -->
+      <div class="card">
+        <div class="card-title" style="color:#e53935">🏦 ACLEDA Bank</div>
+        <div class="form-group">
+          <label class="form-label">System Balance ($)</label>
+          <input class="form-input" id="acleda-sys" type="number" placeholder="System amount..." oninput="validateBank('acleda')" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Paste Bank Amount ($)</label>
+          <input class="form-input" id="acleda-paste" type="number" placeholder="Paste from bank..." oninput="validateBank('acleda')" />
+        </div>
+        <div class="mismatch-box" id="acleda-mismatch">
+          <div class="mismatch-title">⛔ ACLEDA Balance Mismatch</div>
+          <div class="mismatch-row"><span>System:</span><span id="acleda-sys-val">$0.00</span></div>
+          <div class="mismatch-row"><span>Bank:</span><span id="acleda-paste-val">$0.00</span></div>
+          <div class="mismatch-row"><span>Difference:</span><span class="mismatch-diff" id="acleda-diff">$0.00</span></div>
+        </div>
+        <div class="total-bar" style="margin-top:12px">
+          <span class="total-label">ACLEDA Total</span>
+          <span class="total-amount" id="acleda-total">$0.00</span>
+        </div>
+      </div>
+      <!-- WING -->
+      <div class="card">
+        <div class="card-title" style="color:#ff9800">🏦 WING Bank</div>
+        <div class="form-group">
+          <label class="form-label">System Balance ($)</label>
+          <input class="form-input" id="wing-sys" type="number" placeholder="System amount..." oninput="validateBank('wing')" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Paste Bank Amount ($)</label>
+          <input class="form-input" id="wing-paste" type="number" placeholder="Paste from bank..." oninput="validateBank('wing')" />
+        </div>
+        <div class="mismatch-box" id="wing-mismatch">
+          <div class="mismatch-title">⛔ WING Balance Mismatch</div>
+          <div class="mismatch-row"><span>System:</span><span id="wing-sys-val">$0.00</span></div>
+          <div class="mismatch-row"><span>Bank:</span><span id="wing-paste-val">$0.00</span></div>
+          <div class="mismatch-row"><span>Difference:</span><span class="mismatch-diff" id="wing-diff">$0.00</span></div>
+        </div>
+        <div class="total-bar" style="margin-top:12px">
+          <span class="total-label">WING Total</span>
+          <span class="total-amount" id="wing-total">$0.00</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Grand Total — All Banks</div>
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-icon blue">🏦</div>
+          <div>
+            <div class="stat-label">ABA</div>
+            <div class="stat-value blue" id="bank-aba-grand">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">🏦</div>
+          <div>
+            <div class="stat-label">ACLEDA</div>
+            <div class="stat-value red" id="bank-acleda-grand">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,152,0,0.15)">🏦</div>
+          <div>
+            <div class="stat-label">WING</div>
+            <div class="stat-value" style="color:#ff9800" id="bank-wing-grand">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gold">💰</div>
+          <div>
+            <div class="stat-label">Grand Total</div>
+            <div class="stat-value gold" id="bank-grand-total">$0.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: NEW MEMBER ======== -->
+  <div class="tab-content" id="content-newmember">
+    <div class="section-header">
+      <div>
+        <div class="section-title">👤 New Member Registration</div>
+        <div class="section-sub">Register new customers</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Member Information</div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="mem-name" placeholder="Enter full name..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" id="mem-phone" placeholder="Enter phone number..." type="tel" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Facebook Page</label>
+          <select class="form-select" id="mem-fb">
+            <option value="">-- Select Facebook Page --</option>
+            <option value="BETWOS">🎰 BETWOS</option>
+            <option value="JOKER">🃏 JOKER</option>
+            <option value="OTHER">📘 OTHER</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assigned CS</label>
+          <select class="form-select" id="mem-cs">
+            <option value="">-- Select CS --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Register Date</label>
+          <input class="form-input" id="mem-date" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Remark</label>
+          <input class="form-input" id="mem-remark" placeholder="Optional remark..." />
+        </div>
+        <button class="btn btn-gold btn-full" onclick="submitMember()" style="margin-top:8px">✅ Register Member</button>
+      </div>
+      <div class="card">
+        <div class="card-title">CS Team Management</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <input class="form-input" id="new-cs-name" placeholder="Add CS name..." style="flex:1" />
+          <button class="btn btn-blue" onclick="addCS()">+ Add</button>
+        </div>
+        <div id="cs-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px"></div>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-top:0">Recent Members</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Phone</th><th>FB Page</th><th>CS</th><th>Date</th>
+            </tr></thead>
+            <tbody id="mem-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No members yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: DAILY BANK ======== -->
+  <div class="tab-content" id="content-daily-bank">
+    <div class="section-header">
+      <div>
+        <div class="section-title">📊 Daily Bank Detail Balance</div>
+        <div class="section-sub">BETWOS · JOKER — Linked to full system</div>
+      </div>
+      <div class="date-range-bar">
+        <span style="color:var(--text-muted);font-size:12px">Date:</span>
+        <input type="date" id="daily-bank-date" />
+        <button class="btn btn-blue btn-sm" onclick="loadDailyBank()">🔍 Load</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">BETWOS</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bank</th><th>Opening</th><th>Deposit</th><th>Withdraw</th><th>Closing</th></tr></thead>
+            <tbody id="betwos-bank-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">Load data to view</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">JOKER</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bank</th><th>Opening</th><th>Deposit</th><th>Withdraw</th><th>Closing</th></tr></thead>
+            <tbody id="joker-bank-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">Load data to view</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: AGENT CREDIT ======== -->
+  <div class="tab-content" id="content-agent-credit">
+    <div class="section-header">
+      <div>
+        <div class="section-title">🏧 Daily Agent Credit Balance</div>
+        <div class="section-sub">ABA · ACLEDA · WING · BIG BANK</div>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-icon blue">🏦</div><div><div class="stat-label">ABA Credit</div><div class="stat-value blue" id="agent-aba">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">🏦</div><div><div class="stat-label">ACLEDA Credit</div><div class="stat-value red" id="agent-acleda">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:rgba(255,152,0,0.15)">🏦</div><div><div class="stat-label">WING Credit</div><div class="stat-value" style="color:#ff9800" id="agent-wing">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon gold">🏦</div><div><div class="stat-label">BIG BANK Credit</div><div class="stat-value gold" id="agent-big">$0.00</div></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Agent Credit Detail</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Agent</th><th>Bank</th><th>Opening</th><th>Refill</th><th>Used</th><th>Closing</th><th>Status</th></tr></thead>
+          <tbody id="agent-table">
+            <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">Auto-calculated from system data</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: SUMMARY EXPENSE ======== -->
+  <div class="tab-content" id="content-summary-expense">
+    <div class="section-header">
+      <div>
+        <div class="section-title">📋 Summary Expense</div>
+      </div>
+      <div class="date-range-bar">
+        FROM: <input type="date" id="exp-from" />
+        TO: <input type="date" id="exp-to" />
+        <button class="btn btn-blue btn-sm" onclick="loadExpense()">🔍 Load</button>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="stat-card"><div class="stat-icon green">💰</div><div><div class="stat-label">Total Deposit</div><div class="stat-value green" id="exp-dep">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">💸</div><div><div class="stat-label">Total Withdraw</div><div class="stat-value red" id="exp-wd">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon purple">🎁</div><div><div class="stat-label">Total Promo</div><div class="stat-value" style="color:var(--accent-purple)" id="exp-promo">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon gold">📊</div><div><div class="stat-label">Net Expense</div><div class="stat-value gold" id="exp-net">$0.00</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Expense Breakdown</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>CS</th><th>Remark</th></tr></thead>
+          <tbody id="expense-table">
+            <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">Select date range and load</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: FREE CREDIT ======== -->
+  <div class="tab-content" id="content-free-credit">
+    <div class="section-header">
+      <div>
+        <div class="section-title">🎁 Summary Free Credit For Customer</div>
+      </div>
+      <div class="date-range-bar">
+        FROM: <input type="date" id="fc-from" />
+        TO: <input type="date" id="fc-to" />
+        <button class="btn btn-blue btn-sm" onclick="loadFreeCredit()">🔍 Load</button>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="stat-card"><div class="stat-icon green">🎁</div><div><div class="stat-label">Total Free Credit</div><div class="stat-value green" id="fc-total">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">👥</div><div><div class="stat-label">Total Customers</div><div class="stat-value blue" id="fc-customers">0</div></div></div>
+      <div class="stat-card"><div class="stat-icon gold">📊</div><div><div class="stat-label">Average Per Customer</div><div class="stat-value gold" id="fc-avg">$0.00</div></div></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Username</th><th>Amount</th><th>Type</th><th>CS</th></tr></thead>
+          <tbody id="fc-table">
+            <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">Select date range and load</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: BURN CREDIT ======== -->
+  <div class="tab-content" id="content-burn-credit">
+    <div class="section-header">
+      <div>
+        <div class="section-title">🔥 Summary Burn Credit For Player</div>
+      </div>
+      <div class="date-range-bar">
+        FROM: <input type="date" id="bc-from" />
+        TO: <input type="date" id="bc-to" />
+        <button class="btn btn-blue btn-sm" onclick="loadBurnCredit()">🔍 Load</button>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="stat-card"><div class="stat-icon red">🔥</div><div><div class="stat-label">Total Burned</div><div class="stat-value red" id="bc-total">$0.00</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">👥</div><div><div class="stat-label">Total Players</div><div class="stat-value blue" id="bc-players">0</div></div></div>
+      <div class="stat-card"><div class="stat-icon gold">📊</div><div><div class="stat-label">Average Per Player</div><div class="stat-value gold" id="bc-avg">$0.00</div></div></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Player</th><th>Burned</th><th>Promo Type</th><th>CS</th></tr></thead>
+          <tbody id="bc-table">
+            <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">Select date range and load</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: CASH REFILL ======== -->
+  <div class="tab-content" id="content-cash-refill">
+    <div class="section-header">
+      <div>
+        <div class="section-title">💵 Cash Refill & Cash Refund — August 2026</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Cash Refill Entry</div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select" id="refill-type">
+            <option value="REFILL">💵 Cash Refill</option>
+            <option value="REFUND">🔄 Cash Refund</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bank</label>
+          <select class="form-select" id="refill-bank">
+            <option value="ABA">ABA Bank</option>
+            <option value="ACLEDA">ACLEDA Bank</option>
+            <option value="WING">WING Bank</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount ($)</label>
+          <input class="form-input" id="refill-amount" type="number" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Remark</label>
+          <input class="form-input" id="refill-remark" placeholder="Optional remark..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input class="form-input" id="refill-date" type="date" />
+        </div>
+        <button class="btn btn-gold btn-full" onclick="submitRefill()">✅ Submit</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Monthly Summary</div>
+        <div class="stat-card" style="margin-bottom:12px">
+          <div class="stat-icon green">💵</div>
+          <div><div class="stat-label">Total Refill</div><div class="stat-value green" id="refill-total">$0.00</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">🔄</div>
+          <div><div class="stat-label">Total Refund</div><div class="stat-value red" id="refund-total">$0.00</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Bank</th><th>Amount</th></tr></thead>
+            <tbody id="refill-table">
+              <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: NEW CUSTOMER ======== -->
+  <div class="tab-content" id="content-new-customer">
+    <div class="section-header">
+      <div>
+        <div class="section-title">📝 New Customer Register Record</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Date</th><th>Name</th><th>Phone</th><th>FB Page</th><th>CS</th><th>Status</th>
+          </tr></thead>
+          <tbody id="new-cust-table">
+            <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px">Auto-populated from New Member tab</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TAB: CASH REBET ======== -->
+  <div class="tab-content" id="content-rebet">
+    <div class="section-header">
+      <div>
+        <div class="section-title">🎲 Daily Cash Rebet Calculation — 2026</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Rebet Entry</div>
+        <div class="form-group">
+          <label class="form-label">Period</label>
+          <input class="form-input" id="reb-period" placeholder="e.g. August 1-31, 2026" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">VIP User / ID</label>
+          <input class="form-input" id="reb-vip" placeholder="VIP ID..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Customer Name</label>
+          <input class="form-input" id="reb-name" placeholder="Customer name..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Game Name</label>
+          <input class="form-input" id="reb-game" placeholder="Game name..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Lose ($)</label>
+          <input class="form-input" id="reb-lose" type="number" placeholder="0.00" oninput="calcRebet()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Percentage (%)</label>
+          <input class="form-input" id="reb-pct" type="number" value="5" oninput="calcRebet()" />
+        </div>
+        <div style="background:rgba(245,183,49,0.08);border:1px solid rgba(245,183,49,0.2);border-radius:8px;padding:14px;margin-bottom:14px">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Total Cash Rebet (Auto-Calculated)</div>
+          <div style="font-size:24px;font-weight:800;color:var(--accent-gold);font-family:'JetBrains Mono',monospace" id="reb-result">$0.00</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Remark</label>
+          <input class="form-input" id="reb-remark" placeholder="Optional remark..." />
+        </div>
+        <button class="btn btn-gold btn-full" onclick="submitRebet()">✅ Submit Rebet</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Rebet Records</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Period</th><th>VIP/ID</th><th>Name</th><th>Game</th><th>Total Lose</th><th>%</th><th>Cash Rebet</th><th>Remark</th>
+            </tr></thead>
+            <tbody id="rebet-table">
+              <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="total-bar">
+          <span class="total-label">Total Cash Rebet</span>
+          <span class="total-amount" id="rebet-grand-total">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div id="toast">
+  <div class="toast-title" id="toast-title">✅ Success</div>
+  <div class="toast-msg" id="toast-msg">Operation completed</div>
+</div>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+const STATE = {
+  deposits: [],
+  withdrawals: [],
+  credits: { main: 0, burn: 0, free: 0 },
+  banks: { aba: 0, acleda: 0, wing: 0 },
+  members: [],
+  refills: [],
+  rebets: [],
+  csList: ['CS-Sokha','CS-Dara','CS-Pisey'],
+  config: { sheetId: '', scriptUrl: '' },
+};
+
+// ============================================================
+//  INIT
+// ============================================================
+window.onload = () => {
+  // Load config
+  const saved = localStorage.getItem('cms_config');
+  if (saved) {
+    STATE.config = JSON.parse(saved);
+    if (!STATE.config.scriptUrl) showSetup();
+  } else {
+    showSetup();
+  }
+
+  // Load local data
+  const localData = localStorage.getItem('cms_data');
+  if (localData) {
+    const d = JSON.parse(localData);
+    STATE.deposits = d.deposits || [];
+    STATE.withdrawals = d.withdrawals || [];
+    STATE.credits = d.credits || { main:0, burn:0, free:0 };
+    STATE.banks = d.banks || { aba:0, acleda:0, wing:0 };
+    STATE.members = d.members || [];
+    STATE.refills = d.refills || [];
+    STATE.rebets = d.rebets || [];
+    STATE.csList = d.csList || STATE.csList;
+  }
+
+  // Set default dates
+  const now = new Date();
+  const isoNow = now.toISOString().slice(0,16);
+  const today = now.toISOString().slice(0,10);
+  setVal('dep-datetime', isoNow);
+  setVal('wd-datetime', isoNow);
+  setVal('mem-date', today);
+  setVal('refill-date', today);
+  setVal('daily-bank-date', today);
+
+  // August 2026 default range
+  setVal('exp-from','2026-08-01'); setVal('exp-to','2026-08-31');
+  setVal('fc-from','2026-08-01'); setVal('fc-to','2026-08-31');
+  setVal('bc-from','2026-08-01'); setVal('bc-to','2026-08-31');
+
+  refreshAll();
+};
+
+function showSetup() {
+  document.getElementById('setupModal').classList.add('open');
+  if(STATE.config.sheetId) document.getElementById('sheetId').value = STATE.config.sheetId;
+  if(STATE.config.scriptUrl) document.getElementById('scriptUrl').value = STATE.config.scriptUrl;
+}
+
+function saveConfig() {
+  STATE.config.sheetId = document.getElementById('sheetId').value.trim();
+  STATE.config.scriptUrl = document.getElementById('scriptUrl').value.trim();
+  localStorage.setItem('cms_config', JSON.stringify(STATE.config));
+  document.getElementById('setupModal').classList.remove('open');
+  showToast('✅ Connected!', 'Google Sheets configuration saved.');
+  refreshAll();
+}
+
+// ============================================================
+//  TAB SWITCHING
+// ============================================================
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('content-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  refreshAll();
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+const $ = id => document.getElementById(id);
+const setVal = (id, v) => { if($(id)) $(id).value = v; };
+const fmt = n => '$' + Number(n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const now = () => new Date().toISOString();
+
+function saveState() {
+  localStorage.setItem('cms_data', JSON.stringify({
+    deposits: STATE.deposits,
+    withdrawals: STATE.withdrawals,
+    credits: STATE.credits,
+    banks: STATE.banks,
+    members: STATE.members,
+    refills: STATE.refills,
+    rebets: STATE.rebets,
+    csList: STATE.csList,
+  }));
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(title, msg, type='') {
+  const t = $('toast');
+  $('toast-title').textContent = title;
+  $('toast-msg').textContent = msg;
+  t.className = type ? type+'-toast show' : 'show';
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+// ============================================================
+//  CS MANAGEMENT
+// ============================================================
+function refreshCSSelects() {
+  const selects = ['dep-cs','wd-cs','mem-cs'];
+  selects.forEach(id => {
+    const sel = $(id);
+    if(!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">-- Select CS --</option>';
+    STATE.csList.forEach(cs => {
+      const opt = document.createElement('option');
+      opt.value = cs; opt.textContent = cs;
+      sel.appendChild(opt);
+    });
+    sel.value = cur;
+  });
+  renderCSList();
+}
+
+function renderCSList() {
+  const list = $('cs-list');
+  if(!list) return;
+  list.innerHTML = '';
+  STATE.csList.forEach((cs,i) => {
+    const span = document.createElement('span');
+    span.style.cssText = 'background:var(--bg-card2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;';
+    span.innerHTML = `${cs} <button onclick="removeCS(${i})" style="background:none;border:none;color:var(--accent-red);cursor:pointer;font-size:14px">×</button>`;
+    list.appendChild(span);
+  });
+}
+
+function addCS() {
+  const name = $('new-cs-name').value.trim();
+  if(!name) return;
+  STATE.csList.push(name);
+  $('new-cs-name').value = '';
+  saveState();
+  refreshCSSelects();
+  showToast('✅ CS Added', `${name} added to team.`);
+}
+
+function removeCS(i) {
+  STATE.csList.splice(i,1);
+  saveState();
+  refreshCSSelects();
+}
+
+// ============================================================
+//  CREDIT VALIDATION
+// ============================================================
+function validateCredit(prefix) {
+  const amount = parseFloat($(`${prefix}-amount`)?.value||0);
+  const avail = STATE.credits.main;
+  if(amount > avail && avail > 0) {
+    $(`${prefix}-amount`).classList.add('error');
+    const errEl = $(`${prefix}-amount-err`);
+    if(errEl) errEl.classList.add('show');
+    const mm = $(`${prefix}-mismatch`);
+    if(mm) {
+      mm.classList.add('show');
+      $(`${prefix}-sys-credit`).textContent = fmt(avail);
+      $(`${prefix}-entered`).textContent = fmt(amount);
+      $(`${prefix}-diff`).textContent = fmt(amount-avail);
+    }
+  } else {
+    $(`${prefix}-amount`)?.classList.remove('error');
+    $(`${prefix}-amount-err`)?.classList.remove('show');
+    $(`${prefix}-mismatch`)?.classList.remove('show');
+  }
+}
+
+function validateCreditBalance() {
+  const entered = parseFloat($('credit-balance').value||0);
+  const expected = STATE.credits.main + STATE.credits.burn + STATE.credits.free;
+  const diff = Math.abs(entered - expected);
+  if(diff > 0.01 && expected > 0) {
+    $('credit-balance').classList.add('error');
+    $('credit-balance-err').classList.add('show');
+    $('credit-mismatch').classList.add('show');
+    $('credit-expected').textContent = fmt(expected);
+    $('credit-entered-val').textContent = fmt(entered);
+    $('credit-diff-val').textContent = fmt(diff);
+  } else {
+    $('credit-balance').classList.remove('error');
+    $('credit-balance-err').classList.remove('show');
+    $('credit-mismatch').classList.remove('show');
+  }
+}
+
+function validateBank(bank) {
+  const sys = parseFloat($(`${bank}-sys`).value||0);
+  const paste = parseFloat($(`${bank}-paste`).value||0);
+  const diff = Math.abs(sys - paste);
+  STATE.banks[bank] = sys;
+  if(diff > 0.01 && paste > 0 && sys > 0) {
+    $(`${bank}-sys`).classList.add('error');
+    $(`${bank}-paste`).classList.add('error');
+    $(`${bank}-mismatch`).classList.add('show');
+    $(`${bank}-sys-val`).textContent = fmt(sys);
+    $(`${bank}-paste-val`).textContent = fmt(paste);
+    $(`${bank}-diff`).textContent = fmt(diff);
+  } else {
+    $(`${bank}-sys`).classList.remove('error');
+    $(`${bank}-paste`).classList.remove('error');
+    $(`${bank}-mismatch`).classList.remove('show');
+  }
+  $(`${bank}-total`).textContent = fmt(sys);
+  updateBankGrandTotal();
+}
+
+function updateBankGrandTotal() {
+  const aba = parseFloat($('aba-sys').value||0);
+  const acleda = parseFloat($('acleda-sys').value||0);
+  const wing = parseFloat($('wing-sys').value||0);
+  const grand = aba + acleda + wing;
+  $('bank-aba-grand').textContent = fmt(aba);
+  $('bank-acleda-grand').textContent = fmt(acleda);
+  $('bank-wing-grand').textContent = fmt(wing);
+  $('bank-grand-total').textContent = fmt(grand);
+}
+
+// ============================================================
+//  DEPOSIT
+// ============================================================
+function submitDeposit() {
+  const u = $('dep-username').value.trim();
+  const n = $('dep-name').value.trim();
+  const b = $('dep-bank').value;
+  const a = parseFloat($('dep-amount').value||0);
+  const cs = $('dep-cs').value;
+  const dt = $('dep-datetime').value;
+
+  if(!u||!n||!b||!a||!cs) { showToast('⚠️ Missing Info','Fill all fields.','warn'); return; }
+  if(STATE.credits.main <= 0) { showToast('⛔ No Credit','No available credit in system!','error'); return; }
+  if(a > STATE.credits.main) { showToast('⛔ Insufficient Credit','Amount exceeds system credit.','error'); return; }
+
+  const rec = { id: Date.now(), username:u, name:n, bank:b, amount:a, cs, datetime:dt, type:'deposit' };
+  STATE.deposits.push(rec);
+  STATE.credits.main -= a;
+  STATE.banks[b.toLowerCase()] = (STATE.banks[b.toLowerCase()]||0) + a;
+  saveState();
+  syncToSheet('Deposits', rec);
+
+  $('dep-username').value=''; $('dep-name').value=''; $('dep-amount').value='';
+  $('dep-bank').value=''; $('dep-cs').value='';
+  refreshAll();
+  showToast('✅ Deposit Submitted', `${u} — ${fmt(a)} via ${b}`);
+}
+
+// ============================================================
+//  WITHDRAW
+// ============================================================
+function submitWithdraw() {
+  const u = $('wd-username').value.trim();
+  const b = $('wd-bank').value;
+  const a = parseFloat($('wd-amount').value||0);
+  const promo = $('wd-promo').value;
+  const promoAmt = parseFloat($('wd-promo-amount').value||0);
+  const cs = $('wd-cs').value;
+  const dt = $('wd-datetime').value;
+
+  if(!u||!b||!a||!cs) { showToast('⚠️ Missing Info','Fill all fields.','warn'); return; }
+  if(STATE.credits.main <= 0) { showToast('⛔ No Credit','No available credit!','error'); return; }
+
+  const rec = { id:Date.now(), username:u, bank:b, amount:a, promo, promoAmt, cs, datetime:dt, type:'withdraw' };
+  STATE.withdrawals.push(rec);
+  STATE.credits.main += a;
+  if(promoAmt > 0 && promo !== 'none') STATE.credits.free -= promoAmt;
+  saveState();
+  syncToSheet('Withdrawals', rec);
+
+  $('wd-username').value=''; $('wd-amount').value=''; $('wd-promo-amount').value='';
+  $('wd-bank').value=''; $('wd-cs').value='';
+  refreshAll();
+  showToast('✅ Withdrawal Processed', `${u} — ${fmt(a)} via ${b}`);
+}
+
+// ============================================================
+//  CREDIT UPDATE
+// ============================================================
+function updateCredit() {
+  const val = parseFloat($('credit-balance').value||0);
+  const type = $('credit-type').value;
+  if(type==='MAIN') STATE.credits.main = val;
+  else if(type==='BURN') STATE.credits.burn = val;
+  else STATE.credits.free = val;
+  saveState();
+  syncToSheet('Credits', {type, amount:val, ts:now()});
+  refreshAll();
+  showToast('✅ Credit Updated', `${type}: ${fmt(val)}`);
+}
+
+// ============================================================
+//  MEMBER
+// ============================================================
+function submitMember() {
+  const n=$('mem-name').value.trim(), ph=$('mem-phone').value.trim();
+  const fb=$('mem-fb').value, cs=$('mem-cs').value, d=$('mem-date').value;
+  const rm=$('mem-remark').value;
+  if(!n||!ph||!fb||!cs) { showToast('⚠️ Missing Info','Fill all required fields.','warn'); return; }
+  const rec = {id:Date.now(), name:n, phone:ph, facebook:fb, cs, date:d, remark:rm};
+  STATE.members.push(rec);
+  saveState();
+  syncToSheet('Members', rec);
+  $('mem-name').value=''; $('mem-phone').value=''; $('mem-remark').value='';
+  $('mem-fb').value=''; $('mem-cs').value='';
+  refreshAll();
+  showToast('✅ Member Registered', n);
+}
+
+// ============================================================
+//  REFILL
+// ============================================================
+function submitRefill() {
+  const t=$('refill-type').value, b=$('refill-bank').value;
+  const a=parseFloat($('refill-amount').value||0), rm=$('refill-remark').value;
+  const d=$('refill-date').value;
+  if(!a) { showToast('⚠️ Missing Amount','Enter amount.','warn'); return; }
+  const rec = {id:Date.now(), type:t, bank:b, amount:a, remark:rm, date:d};
+  STATE.refills.push(rec);
+  saveState();
+  syncToSheet('Refills', rec);
+  $('refill-amount').value=''; $('refill-remark').value='';
+  refreshAll();
+  showToast('✅ Submitted', `${t}: ${fmt(a)} — ${b}`);
+}
+
+// ============================================================
+//  REBET
+// ============================================================
+function calcRebet() {
+  const lose = parseFloat($('reb-lose').value||0);
+  const pct = parseFloat($('reb-pct').value||5);
+  const result = lose * (pct/100);
+  $('reb-result').textContent = fmt(result);
+}
+
+function submitRebet() {
+  const period=$('reb-period').value.trim(), vip=$('reb-vip').value.trim();
+  const name=$('reb-name').value.trim(), game=$('reb-game').value.trim();
+  const lose=parseFloat($('reb-lose').value||0), pct=parseFloat($('reb-pct').value||5);
+  const remark=$('reb-remark').value;
+  if(!period||!vip||!name||!game||!lose) { showToast('⚠️ Missing Info','Fill all fields.','warn'); return; }
+  const cashRebet = lose*(pct/100);
+  const rec = {id:Date.now(), period, vip, name, game, lose, pct, cashRebet, remark};
+  STATE.rebets.push(rec);
+  saveState();
+  syncToSheet('Rebets', rec);
+  $('reb-period').value=''; $('reb-vip').value=''; $('reb-name').value='';
+  $('reb-game').value=''; $('reb-lose').value=''; $('reb-result').textContent='$0.00';
+  $('reb-remark').value='';
+  refreshAll();
+  showToast('✅ Rebet Added', `${name}: ${fmt(cashRebet)}`);
+}
+
+// ============================================================
+//  REFRESH ALL UI
+// ============================================================
+function refreshAll() {
+  refreshCSSelects();
+  refreshDepositUI();
+  refreshWithdrawUI();
+  refreshCreditUI();
+  refreshMemberUI();
+  refreshRefillUI();
+  refreshRebetUI();
+  refreshReports();
+}
+
+function refreshDepositUI() {
+  const today = new Date().toISOString().slice(0,10);
+  const todayDeps = STATE.deposits.filter(d=>d.datetime?.startsWith(today));
+  const todayTotal = todayDeps.reduce((s,d)=>s+d.amount,0);
+  const allTotal = STATE.deposits.reduce((s,d)=>s+d.amount,0);
+  $('dep-total-today').textContent = fmt(todayTotal);
+  $('dep-total-all').textContent = fmt(allTotal);
+  $('dep-count').textContent = STATE.deposits.length;
+  const tbody = $('dep-table');
+  if(!tbody) return;
+  const recent = STATE.deposits.slice(-10).reverse();
+  tbody.innerHTML = recent.length ? recent.map(d=>`
+    <tr>
+      <td><b style="color:var(--text-primary)">${d.username}</b></td>
+      <td><span class="badge badge-blue">${d.bank}</span></td>
+      <td style="color:var(--accent-green);font-weight:700">${fmt(d.amount)}</td>
+      <td style="color:var(--text-muted)">${d.cs}</td>
+      <td style="color:var(--text-muted);font-size:11px">${d.datetime?.slice(0,16)||''}</td>
+    </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>`;
+}
+
+function refreshWithdrawUI() {
+  const today = new Date().toISOString().slice(0,10);
+  const todayWd = STATE.withdrawals.filter(d=>d.datetime?.startsWith(today));
+  const todayTotal = todayWd.reduce((s,d)=>s+d.amount,0);
+  const allTotal = STATE.withdrawals.reduce((s,d)=>s+d.amount,0);
+  const promoTotal = STATE.withdrawals.reduce((s,d)=>s+(d.promoAmt||0),0);
+  $('wd-total-today').textContent = fmt(todayTotal);
+  $('wd-total-all').textContent = fmt(allTotal);
+  $('wd-promo-total').textContent = fmt(promoTotal);
+  const tbody = $('wd-table');
+  if(!tbody) return;
+  const recent = STATE.withdrawals.slice(-10).reverse();
+  tbody.innerHTML = recent.length ? recent.map(d=>`
+    <tr>
+      <td><b style="color:var(--text-primary)">${d.username}</b></td>
+      <td><span class="badge badge-blue">${d.bank}</span></td>
+      <td style="color:var(--accent-red);font-weight:700">${fmt(d.amount)}</td>
+      <td><span class="badge ${d.promo==='none'?'badge-blue':'badge-purple'}">${d.promo||'None'}</span></td>
+      <td style="color:var(--text-muted);font-size:11px">${d.datetime?.slice(0,16)||''}</td>
+    </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>`;
+}
+
+function refreshCreditUI() {
+  $('credit-avail').textContent = fmt(STATE.credits.main);
+  $('credit-burn').textContent = fmt(STATE.credits.burn);
+  $('credit-free').textContent = fmt(STATE.credits.free);
+  $('agent-aba').textContent = fmt(STATE.banks.aba);
+  $('agent-acleda').textContent = fmt(STATE.banks.acleda);
+  $('agent-wing').textContent = fmt(STATE.banks.wing);
+}
+
+function refreshMemberUI() {
+  const tbody = $('mem-table');
+  if(!tbody) return;
+  const recent = STATE.members.slice(-20).reverse();
+  tbody.innerHTML = recent.length ? recent.map(m=>`
+    <tr>
+      <td style="color:var(--text-primary);font-weight:600">${m.name}</td>
+      <td>${m.phone}</td>
+      <td><span class="badge badge-blue">${m.facebook}</span></td>
+      <td>${m.cs}</td>
+      <td style="color:var(--text-muted);font-size:12px">${m.date}</td>
+    </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No members yet</td></tr>`;
+
+  // new customer table
+  const nc = $('new-cust-table');
+  if(nc) nc.innerHTML = STATE.members.length ? STATE.members.slice().reverse().map((m,i)=>`
+    <tr>
+      <td style="color:var(--text-muted)">${STATE.members.length-i}</td>
+      <td style="color:var(--text-muted);font-size:12px">${m.date}</td>
+      <td style="color:var(--text-primary);font-weight:600">${m.name}</td>
+      <td>${m.phone}</td>
+      <td><span class="badge badge-blue">${m.facebook}</span></td>
+      <td>${m.cs}</td>
+      <td><span class="badge badge-green">Active</span></td>
+    </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px">No customers yet</td></tr>`;
+}
+
+function refreshRefillUI() {
+  const refillTotal = STATE.refills.filter(r=>r.type==='REFILL').reduce((s,r)=>s+r.amount,0);
+  const refundTotal = STATE.refills.filter(r=>r.type==='REFUND').reduce((s,r)=>s+r.amount,0);
+  $('refill-total').textContent = fmt(refillTotal);
+  $('refund-total').textContent = fmt(refundTotal);
+  const tbody = $('refill-table');
+  if(!tbody) return;
+  tbody.innerHTML = STATE.refills.length ? STATE.refills.slice().reverse().map(r=>`
+    <tr>
+      <td style="color:var(--text-muted);font-size:12px">${r.date}</td>
+      <td><span class="badge ${r.type==='REFILL'?'badge-green':'badge-red'}">${r.type}</span></td>
+      <td><span class="badge badge-blue">${r.bank}</span></td>
+      <td style="color:var(--accent-gold);font-weight:700">${fmt(r.amount)}</td>
+    </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>`;
+}
+
+function refreshRebetUI() {
+  const tbody = $('rebet-table');
+  if(!tbody) return;
+  const grand = STATE.rebets.reduce((s,r)=>s+r.cashRebet,0);
+  $('rebet-grand-total').textContent = fmt(grand);
+  tbody.innerHTML = STATE.rebets.length ? STATE.rebets.slice().reverse().map(r=>`
+    <tr>
+      <td style="color:var(--text-muted);font-size:11px">${r.period}</td>
+      <td><b style="color:var(--accent-gold)">${r.vip}</b></td>
+      <td style="color:var(--text-primary)">${r.name}</td>
+      <td>${r.game}</td>
+      <td style="color:var(--accent-red)">${fmt(r.lose)}</td>
+      <td style="color:var(--text-muted)">${r.pct}%</td>
+      <td style="color:var(--accent-gold);font-weight:700">${fmt(r.cashRebet)}</td>
+      <td style="color:var(--text-muted);font-size:11px">${r.remark||'—'}</td>
+    </tr>`).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">No records yet</td></tr>`;
+}
+
+function refreshReports() {
+  // Summary Expense
+  const allDep = STATE.deposits.reduce((s,d)=>s+d.amount,0);
+  const allWd = STATE.withdrawals.reduce((s,d)=>s+d.amount,0);
+  const allPromo = STATE.withdrawals.reduce((s,d)=>s+(d.promoAmt||0),0);
+  $('exp-dep').textContent = fmt(allDep);
+  $('exp-wd').textContent = fmt(allWd);
+  $('exp-promo').textContent = fmt(allPromo);
+  $('exp-net').textContent = fmt(allDep - allWd - allPromo);
+
+  // Free Credit
+  const freeItems = STATE.withdrawals.filter(w=>w.promo && w.promo!=='none' && w.promo!=='BURN_CREDIT');
+  const fcTotal = freeItems.reduce((s,d)=>s+(d.promoAmt||0),0);
+  const uniqueCustomers = new Set(freeItems.map(d=>d.username)).size;
+  $('fc-total').textContent = fmt(fcTotal);
+  $('fc-customers').textContent = uniqueCustomers;
+  $('fc-avg').textContent = uniqueCustomers>0 ? fmt(fcTotal/uniqueCustomers) : '$0.00';
+
+  // Burn Credit
+  const burnItems = STATE.withdrawals.filter(w=>w.promo==='BURN_CREDIT');
+  const bcTotal = burnItems.reduce((s,d)=>s+(d.promoAmt||0),0);
+  const bPlayers = new Set(burnItems.map(d=>d.username)).size;
+  $('bc-total').textContent = fmt(bcTotal);
+  $('bc-players').textContent = bPlayers;
+  $('bc-avg').textContent = bPlayers>0 ? fmt(bcTotal/bPlayers) : '$0.00';
+
+  // Agent credit
+  $('agent-aba').textContent = fmt(STATE.banks.aba);
+  $('agent-acleda').textContent = fmt(STATE.banks.acleda);
+  $('agent-wing').textContent = fmt(STATE.banks.wing);
+  $('agent-big').textContent = fmt((STATE.banks.aba||0)+(STATE.banks.acleda||0)+(STATE.banks.wing||0));
+}
+
+// ============================================================
+//  REPORT LOADERS
+// ============================================================
+function loadDailyBank() {
+  const date = $('daily-bank-date').value;
+  const dayDeps = STATE.deposits.filter(d=>d.datetime?.startsWith(date));
+  const dayWds = STATE.withdrawals.filter(d=>d.datetime?.startsWith(date));
+  const banks = ['ABA','ACLEDA','WING'];
+  const buildRows = (filter) => banks.map(b=>{
+    const deps = dayDeps.filter(d=>d.bank===b && filter(d)).reduce((s,d)=>s+d.amount,0);
+    const wds = dayWds.filter(d=>d.bank===b && filter(d)).reduce((s,d)=>s+d.amount,0);
+    const open = STATE.banks[b.toLowerCase()]||0;
+    const close = open + deps - wds;
+    return `<tr>
+      <td><span class="badge badge-blue">${b}</span></td>
+      <td>${fmt(open)}</td>
+      <td style="color:var(--accent-green)">${fmt(deps)}</td>
+      <td style="color:var(--accent-red)">${fmt(wds)}</td>
+      <td style="color:var(--accent-gold);font-weight:700">${fmt(close)}</td>
+    </tr>`;
+  }).join('');
+  $('betwos-bank-table').innerHTML = buildRows(d=>true) || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No data</td></tr>';
+  $('joker-bank-table').innerHTML = buildRows(d=>true);
+  showToast('📊 Loaded','Daily bank data for '+date);
+}
+
+function loadExpense() {
+  const from=$('exp-from').value, to=$('exp-to').value;
+  const items = [...STATE.deposits,...STATE.withdrawals].filter(d=>{
+    const dt = d.datetime?.slice(0,10)||d.date||'';
+    return dt>=from && dt<=to;
+  }).sort((a,b)=>(a.datetime||a.date)>(b.datetime||b.date)?-1:1);
+  const tbody = $('expense-table');
+  tbody.innerHTML = items.length ? items.map(d=>`
+    <tr>
+      <td style="color:var(--text-muted);font-size:12px">${(d.datetime||d.date||'').slice(0,10)}</td>
+      <td><span class="badge ${d.type==='deposit'?'badge-green':'badge-red'}">${d.type?.toUpperCase()}</span></td>
+      <td style="color:${d.type==='deposit'?'var(--accent-green)':'var(--accent-red)'};font-weight:700">${fmt(d.amount)}</td>
+      <td>${d.cs||'—'}</td>
+      <td style="color:var(--text-muted)">${d.remark||'—'}</td>
+    </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No records in range</td></tr>`;
+}
+
+function loadFreeCredit() {
+  const from=$('fc-from').value, to=$('fc-to').value;
+  const items = STATE.withdrawals.filter(w=>{
+    const dt=w.datetime?.slice(0,10)||'';
+    return dt>=from && dt<=to && w.promo && w.promo!=='none' && w.promo!=='BURN_CREDIT';
+  });
+  const tbody = $('fc-table');
+  tbody.innerHTML = items.length ? items.map(d=>`
+    <tr>
+      <td style="color:var(--text-muted);font-size:12px">${d.datetime?.slice(0,10)}</td>
+      <td style="color:var(--text-primary);font-weight:600">${d.username}</td>
+      <td style="color:var(--accent-green);font-weight:700">${fmt(d.promoAmt)}</td>
+      <td><span class="badge badge-green">${d.promo}</span></td>
+      <td>${d.cs}</td>
+    </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No free credits in range</td></tr>`;
+}
+
+function loadBurnCredit() {
+  const from=$('bc-from').value, to=$('bc-to').value;
+  const items = STATE.withdrawals.filter(w=>{
+    const dt=w.datetime?.slice(0,10)||'';
+    return dt>=from && dt<=to && w.promo==='BURN_CREDIT';
+  });
+  const tbody = $('bc-table');
+  tbody.innerHTML = items.length ? items.map(d=>`
+    <tr>
+      <td style="color:var(--text-muted);font-size:12px">${d.datetime?.slice(0,10)}</td>
+      <td style="color:var(--text-primary);font-weight:600">${d.username}</td>
+      <td style="color:var(--accent-red);font-weight:700">${fmt(d.promoAmt)}</td>
+      <td><span class="badge badge-red">BURN CREDIT</span></td>
+      <td>${d.cs}</td>
+    </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No burn credits in range</td></tr>`;
+}
+
+// ============================================================
+//  GOOGLE SHEETS SYNC
+// ============================================================
+async function syncToSheet(sheetName, data) {
+  if(!STATE.config.scriptUrl) return;
+  try {
+    $('syncSpinner').classList.add('show');
+    $('syncStatus').textContent = 'Syncing...';
+    $('syncStatus').style.color = 'var(--accent-gold)';
+    await fetch(STATE.config.scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ sheet: sheetName, data })
+    });
+    $('syncStatus').textContent = 'Synced ✓';
+    $('syncStatus').style.color = 'var(--accent-green)';
+  } catch(e) {
+    $('syncStatus').textContent = 'Sync Error';
+    $('syncStatus').style.color = 'var(--accent-red)';
+  } finally {
+    $('syncSpinner').classList.remove('show');
+    setTimeout(()=>{
+      $('syncStatus').textContent = 'Connected';
+      $('syncStatus').style.color = 'var(--accent-green)';
+    }, 3000);
+  }
+}
+
+async function syncAll() {
+  if(!STATE.config.scriptUrl) { showSetup(); return; }
+  showToast('⚡ Syncing...','Pushing all data to Google Sheets','warn');
+  await syncToSheet('Deposits', STATE.deposits);
+  await syncToSheet('Withdrawals', STATE.withdrawals);
+  await syncToSheet('Members', STATE.members);
+  await syncToSheet('Refills', STATE.refills);
+  await syncToSheet('Rebets', STATE.rebets);
+  await syncToSheet('Credits', STATE.credits);
+  showToast('✅ All Synced!','Data uploaded to Google Sheets.');
+}
+
+// Promo toggle
+$('wd-promo').addEventListener('change', function() {
+  $('promo-edit-wrap').style.display = this.value==='none' ? 'none' : 'block';
+});
+$('promo-edit-wrap').style.display = 'none';
+</script>
+
+<!-- GOOGLE APPS SCRIPT CODE (Copy & Paste into Apps Script) -->
+<!--
+================================================================
+  GOOGLE APPS SCRIPT — Paste into Extensions > Apps Script
+================================================================
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const { sheet, data } = body;
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let ws = ss.getSheetByName(sheet);
+    if (!ws) {
+      ws = ss.insertSheet(sheet);
+      // Add headers based on sheet
+      const headers = {
+        Deposits: ['ID','Username','Name','Bank','Amount','CS','DateTime'],
+        Withdrawals: ['ID','Username','Bank','Amount','Promo','PromoAmt','CS','DateTime'],
+        Members: ['ID','Name','Phone','Facebook','CS','Date','Remark'],
+        Credits: ['Type','Amount','Timestamp'],
+        Refills: ['ID','Type','Bank','Amount','Remark','Date'],
+        Rebets: ['ID','Period','VIP','Name','Game','TotalLose','Pct','CashRebet','Remark'],
+      };
+      if (headers[sheet]) ws.appendRow(headers[sheet]);
+    }
+    
+    // If data is array, append each row
+    if (Array.isArray(data)) {
+      data.forEach(row => {
+        ws.appendRow(Object.values(row));
+      });
+    } else {
+      ws.appendRow(Object.values(data));
+    }
+    
+    lock.releaseLock();
+    return ContentService.createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    lock.releaseLock();
+    return ContentService.createTextOutput(JSON.stringify({status:'error', msg: err.message}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({status:'online'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+================================================================
+-->
+
+</body>
+</html>
